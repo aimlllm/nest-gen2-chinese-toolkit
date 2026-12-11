@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nest 控制器">
+  <meta name="theme-color" content="#FAF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1715" media="(prefers-color-scheme: dark)">
+  <title>我们的 Nest 控制器</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/nle-favicon.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/nle-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/nle-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="512x512" href="/nle-icon.png?v=2">
+  <style>
+    :root {
+      --accent: #D97742;
+      --accent-hover: #C2602C;
+      --accent-soft: rgba(217, 119, 66, 0.13);
+      --accent-text: #FFFFFF;
+
+      --cool: #2E7FA8;
+      --cool-soft: rgba(46, 127, 168, 0.12);
+      --auto: #8454A6;
+      --auto-soft: rgba(132, 84, 166, 0.12);
+      --eco: #2E8B6E;
+      --eco-soft: rgba(46, 139, 110, 0.13);
+      --amber: #B46A1E;
+      --amber-soft: rgba(180, 106, 30, 0.13);
+      --danger: #C9403A;
+      --danger-soft: rgba(201, 64, 58, 0.12);
+
+      --bg: #FAF6F0;
+      --bg-glow: radial-gradient(ellipse 90% 420px at 50% 0%, #FFF2E0 0%, #FAF6F0 72%, #FAF6F0 100%);
+      --card: #FFFFFF;
+      --stage: #FBF8F3;
+      --pill-bg: #F3ECE3;
+      --hover: #EFE6DB;
+      --text: #2D241E;
+      --text2: #6E5F53;
+      --text3: #9C8E82;
+      --border: #EAE0D4;
+      --shadow: 0 12px 30px -14px rgba(114, 74, 42, 0.14), 0 2px 6px rgba(114, 74, 42, 0.04);
+      --shadow-btn: 0 4px 12px -4px rgba(114, 74, 42, 0.16), 0 1px 2px rgba(114, 74, 42, 0.06);
+      --radius: 26px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #E8905D;
+        --accent-hover: #D97742;
+        --accent-soft: rgba(232, 144, 93, 0.18);
+        --accent-text: #1B1512;
+
+        --cool: #6BB8DF;
+        --cool-soft: rgba(107, 184, 223, 0.18);
+        --auto: #C195E3;
+        --auto-soft: rgba(193, 149, 227, 0.18);
+        --eco: #5EC2A2;
+        --eco-soft: rgba(94, 194, 162, 0.18);
+        --amber: #E8A85B;
+        --amber-soft: rgba(232, 168, 91, 0.18);
+        --danger: #F27C77;
+        --danger-soft: rgba(242, 124, 119, 0.18);
+
+        --bg: #1A1715;
+        --bg-glow: radial-gradient(ellipse 90% 420px at 50% 0%, #2C221A 0%, #1A1715 72%, #1A1715 100%);
+        --card: #25201C;
+        --stage: #1F1B18;
+        --pill-bg: #1C1815;
+        --hover: #312A24;
+        --text: #F7F1E9;
+        --text2: #B9ADA1;
+        --text3: #85796F;
+        --border: #383029;
+        --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.28);
+        --shadow-btn: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select { font-family: inherit; touch-action: manipulation; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide technical / secondary details when eye is closed (default cozy mode) */
+    body.details-hidden .detail-only {
+      display: none !important;
+    }
+
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .icon svg { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(46, 139, 110, 0.38); }
+      60% { box-shadow: 0 0 0 6px rgba(46, 139, 110, 0); }
+    }
+    .spin svg { animation: spin 1.15s linear infinite; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px -3px rgba(132, 76, 38, 0.25), 0 0 0 1px rgba(217, 119, 66, 0.14);
+    }
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-text { min-width: 0; }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text2);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .eye-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.18s ease;
+    }
+    .eye-toggle:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .eye-toggle.open {
+      background: var(--accent-soft);
+      border-color: rgba(217, 119, 66, 0.4);
+      color: var(--accent);
+    }
+    .eye-toggle:active { transform: scale(0.96); }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.18s ease;
+    }
+    .btn-icon:hover {
+      background: var(--hover);
+      color: var(--text);
+      border-color: var(--text3);
+    }
+    .btn-icon:active { transform: scale(0.94); }
+
+    .btn-mini-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      padding: 4px 5px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .btn-mini-icon:hover { background: var(--hover); color: var(--text); }
+
+    /* Setup / device management drawer (detail-only) */
+    .setup-toggle {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: all 0.18s;
+    }
+    .setup-toggle:hover { border-color: var(--accent); color: var(--text); }
+    .setup-toggle-left { display: flex; align-items: center; gap: 8px; }
+    .setup-toggle .chev { transition: transform 0.2s ease; color: var(--text3); }
+    .setup-toggle.open .chev { transform: rotate(90deg); color: var(--accent); }
+
+    .setup-content { display: none; margin-bottom: 16px; }
+    .setup-content.open { display: block; }
+    .setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .setup-card h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text2);
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+    .setup-card ol {
+      margin: 0 0 12px 20px;
+      color: var(--text2);
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    .setup-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .setup-info-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text3);
+      flex-shrink: 0;
+    }
+    .setup-info-value {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 12px;
+      color: var(--text2);
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      flex: 1;
+      min-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-copy {
+      flex-shrink: 0;
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text2);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .btn-copy:hover { background: var(--hover); color: var(--text); }
+
+    .pairing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pairing-badge.open { background: var(--eco-soft); color: var(--eco); }
+    .pairing-badge.secure { background: var(--auto-soft); color: var(--auto); }
+
+    .form-input {
+      padding: 10px 14px;
+      font-size: 16px;
+      width: 170px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--stage);
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .btn-primary {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: var(--hover); color: var(--text); border-color: var(--text3); }
+
+    .btn-scan {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: background 0.15s;
+    }
+    .btn-scan:hover { background: var(--accent-hover); }
+    .btn-scan:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg-success { color: var(--eco); font-size: 13.5px; margin-top: 8px; }
+    .msg-error { color: var(--danger); font-size: 13.5px; margin-top: 8px; }
+
+    /* Device list & warm thermostat card */
+    .devices { display: flex; flex-direction: column; gap: 16px; }
+
+    .device-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px 18px;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+    .device-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 110px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .device-card.glow-heat {
+      border-color: rgba(217, 119, 66, 0.5);
+      box-shadow: 0 14px 36px -12px rgba(217, 119, 66, 0.28), var(--shadow);
+    }
+    .device-card.glow-heat::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(217, 119, 66, 0.12) 0%, rgba(217, 119, 66, 0) 100%);
+    }
+    .device-card.glow-cool {
+      border-color: rgba(46, 127, 168, 0.5);
+      box-shadow: 0 14px 36px -12px rgba(46, 127, 168, 0.26), var(--shadow);
+    }
+    .device-card.glow-cool::before {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(46, 127, 168, 0.12) 0%, rgba(46, 127, 168, 0) 100%);
+    }
+    .device-card.glow-heat.glow-cool {
+      border-color: rgba(132, 84, 166, 0.5);
+      box-shadow: 0 14px 36px -12px rgba(132, 84, 166, 0.25), var(--shadow);
+    }
+
+    /* Row 1: Identity + Humidity */
+    .card-row-top {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+    .online-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 7px;
+      transition: background 0.3s;
+    }
+    .online-dot.on {
+      background: var(--eco);
+      animation: pulse-dot 2.8s ease-out infinite;
+    }
+    .online-dot.off { background: var(--text3); opacity: 0.6; }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .card-identity h3 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+    .status-chip.on { background: var(--eco-soft); color: var(--eco); }
+    .status-chip.off { background: var(--pill-bg); color: var(--text3); }
+
+    .card-serial {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .card-serial-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .card-last-seen {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .humidity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--stage);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .humidity-pill .icon { color: var(--cool); }
+
+    .btn-delete {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--stage);
+      color: var(--text3);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .btn-delete:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Row 2: Cozy Climate Stage */
+    .climate-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px;
+    }
+    .climate-current-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .climate-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: 0.3px;
+    }
+    .climate-current {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .temp-big {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -2.5px;
+      line-height: 1;
+      color: var(--text);
+    }
+    .temp-unit {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text3);
+    }
+
+    /* Single target dial controls */
+    .target-single {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .target-info {
+      text-align: center;
+      min-width: 74px;
+      font-variant-numeric: tabular-nums;
+    }
+    .target-label {
+      font-size: 11.5px;
+      color: var(--text3);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .target-value {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .target-value.tone-heat { color: var(--accent); }
+    .target-value.tone-cool { color: var(--cool); }
+
+    .temp-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .temp-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--card); }
+    .temp-btn.btn-cool-tone:hover { border-color: var(--cool); color: var(--cool); }
+    .temp-btn:active { transform: scale(0.92); }
+
+    .off-status-box {
+      text-align: right;
+      padding: 6px 4px;
+    }
+    .off-status-title {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text2);
+    }
+    .off-status-sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    /* Range target controls */
+    .target-range {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .range-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .range-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .range-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 600;
+    }
+    .range-value {
+      font-size: 20px;
+      font-weight: 700;
+      min-width: 46px;
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+    .range-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.15s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .range-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .range-btn:active { transform: scale(0.92); }
+    .range-sep { color: var(--text3); font-size: 16px; margin-top: 16px; }
+
+    .temp-btn.disabled, .range-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .eco-target-label { color: var(--eco); }
+    .eco-target-value { color: var(--eco); }
+    .eco-schedule-hint {
+      font-size: 11.5px;
+      color: var(--text3);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .leaf-badge {
+      color: var(--eco);
+      display: inline-flex;
+      align-items: center;
+    }
+    .ttt-label {
+      font-size: 11.5px;
+      color: var(--text2);
+      text-align: center;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Active HVAC status pills */
+    .hvac-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .hvac-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hvac-pill.pill-heat { background: var(--accent-soft); color: var(--accent); }
+    .hvac-pill.pill-cool { background: var(--cool-soft); color: var(--cool); }
+    .hvac-pill.pill-fan { background: var(--eco-soft); color: var(--eco); }
+    .hvac-pill.pill-humid { background: var(--cool-soft); color: var(--cool); }
+    .hvac-pill.pill-emer { background: var(--danger-soft); color: var(--danger); }
+
+    .safety-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .humid-gauge { display: inline-flex; align-items: center; gap: 6px; }
+    .humid-bar-track {
+      width: 44px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(46, 127, 168, 0.2);
+      overflow: hidden;
+    }
+    .humid-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--cool);
+      transition: width 0.4s ease;
+    }
+    .humid-label { font-size: 11px; font-weight: 600; }
+
+    /* Row 3: Mode + Eco + (detail-only) Fan & Humidity target */
+    .card-row-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .controls-spacer { flex: 1; min-width: 4px; }
+
+    .mode-seg {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text2);
+      transition: all 0.16s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(45, 36, 30, 0.1);
+    }
+    .mode-btn.active.m-heat { color: var(--accent); }
+    .mode-btn.active.m-cool { color: var(--cool); }
+    .mode-btn.active.m-auto { color: var(--auto); }
+    .mode-btn.active.m-emer { color: var(--danger); }
+
+    .eco-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text2);
+      transition: all 0.16s ease;
+    }
+    .eco-btn:hover { border-color: var(--eco); color: var(--eco); }
+    .eco-btn.active {
+      background: var(--eco-soft);
+      color: var(--eco);
+      border-color: rgba(46, 139, 110, 0.45);
+    }
+    .eco-btn.auto-eco {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(180, 106, 30, 0.35);
+    }
+
+    .fan-seg {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pill-bg);
+      border-radius: 13px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .fan-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text2);
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .fan-btn:hover { color: var(--text); }
+    .fan-btn.active {
+      background: var(--card);
+      color: var(--eco);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .fan-timer {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text3);
+      margin-left: 2px;
+    }
+    .fan-select {
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text2);
+      outline: none;
+    }
+    .fan-select:hover { color: var(--text); }
+
+    .humid-ctl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      background: var(--pill-bg);
+      padding: 3px 6px;
+      border-radius: 12px;
+    }
+    .humid-ctl .range-btn { width: 28px; height: 28px; font-size: 15px; box-shadow: none; }
+    .humid-ctl .range-value { font-size: 13px; min-width: 36px; }
+
+    /* Schedule collapsible bar */
+    .sched-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 13px 2px 0;
+      transition: color 0.15s;
+      width: 100%;
+    }
+    .sched-toggle:hover { color: var(--accent); }
+    .sched-toggle .chev { transition: transform 0.2s ease; }
+    .sched-toggle.open { color: var(--text2); }
+    .sched-toggle.open .chev { transform: rotate(90deg); color: var(--accent); }
+
+    .sched-section {
+      display: none;
+      padding-top: 14px;
+      --sched-label-w: 44px;
+      --sched-add-w: 32px;
+    }
+    .sched-section.open { display: block; }
+    .sched-grid { margin-bottom: 4px; }
+    .sched-row {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sched-row:last-child { border-bottom: none; }
+    .sched-day-label {
+      width: var(--sched-label-w);
+      flex-shrink: 0;
+      align-self: stretch;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sched-day-label:hover { color: var(--text); }
+    .sched-day-label.active { color: var(--accent); }
+    .sched-timeline { flex: 1; position: relative; height: 100%; }
+    .sched-row-add {
+      flex-shrink: 0;
+      width: var(--sched-add-w);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .sched-row-add button {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--border);
+      background: none;
+      color: var(--text3);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+    .sched-row-add button:hover { border-color: var(--accent); color: var(--accent); }
+    .sched-gridline {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+      opacity: 0.55;
+    }
+    .sched-circle {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      z-index: 2;
+      transition: box-shadow 0.15s;
+      box-shadow: 0 2px 6px rgba(45, 36, 30, 0.22);
+    }
+    .sched-circle:hover { box-shadow: 0 3px 10px rgba(45, 36, 30, 0.32); z-index: 3; }
+    .sched-circle.dragging { cursor: grabbing; z-index: 5; }
+    .sched-circle.selected {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+      z-index: 4;
+    }
+    .sched-circle.heat { background: #D97742; }
+    .sched-circle.cool { background: #2E7FA8; }
+    .sched-circle.range {
+      background: #8454A6;
+      flex-direction: column;
+      line-height: 1;
+      font-size: 10px;
+      gap: 1px;
+    }
+    .sched-circle .circle-del {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 11px;
+      line-height: 17px;
+      text-align: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    @media (hover: hover) {
+      .sched-circle:hover .circle-del { opacity: 1; }
+    }
+    @media (hover: none) {
+      .sched-circle .circle-del { display: none; }
+    }
+    .sched-drag-label {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .sched-axis {
+      position: relative;
+      height: 16px;
+      margin-top: 3px;
+      margin-left: var(--sched-label-w);
+      margin-right: var(--sched-add-w);
+    }
+    .sched-axis-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: var(--text3);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .sched-axis-label:first-child { transform: none; }
+    .sched-save-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+    }
+    .sched-save-msg { font-size: 12.5px; font-weight: 600; }
+
+    /* Day editor panel */
+    .sched-editor {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .sched-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .sched-edit-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 9px 6px;
+      border-top: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .sched-edit-row:first-of-type { border-top: none; }
+    .sched-edit-row.selected { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .sched-edit-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .sched-edit-dot.heat { background: #D97742; }
+    .sched-edit-dot.cool { background: #2E7FA8; }
+    .sched-edit-dot.range { background: #8454A6; }
+    .sched-time-input {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px 9px;
+      min-height: 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+    .sched-time-input:focus { border-color: var(--accent); }
+    .sched-edit-temps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sched-edit-spacer { flex: 1; min-width: 0; }
+    .sched-pop-group { display: flex; align-items: center; gap: 4px; }
+    .sched-pop-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s;
+      user-select: none;
+      line-height: 1;
+    }
+    .sched-pop-btn:hover { background: var(--hover); border-color: var(--accent); }
+    .sched-pop-btn:active { transform: scale(0.9); }
+    .sched-pop-val {
+      width: 44px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 2px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .sched-pop-val:focus { background: var(--card); border-radius: 8px; }
+    .sched-pop-unit { font-size: 12px; color: var(--text3); }
+    .sched-pop-sep { color: var(--text3); font-size: 13px; margin: 0 2px; }
+    .sched-del-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .sched-del-btn:hover, .sched-del-btn:active { color: var(--danger); border-color: var(--danger); }
+    .sched-editor-empty { font-size: 12.5px; color: var(--text3); padding: 10px 6px; }
+    .sched-editor-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    /* Network scan panel */
+    .scan-panel { margin-top: 12px; }
+    .scan-device-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .scan-device-row:first-child { border-top: none; }
+    .scan-device-ip {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 12px;
+      color: var(--text2);
+      min-width: 110px;
+      flex-shrink: 0;
+      padding-top: 3px;
+    }
+    .scan-device-info { flex: 1; min-width: 0; }
+    .scan-device-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .scan-device-url {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 11px;
+      color: var(--text3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+    .scan-device-actions { flex-shrink: 0; display: flex; gap: 6px; align-items: flex-start; }
+    .scan-status { font-size: 12.5px; padding-top: 3px; display: flex; align-items: center; gap: 4px; font-weight: 600; }
+    .scan-status.ok { color: var(--eco); }
+    .scan-status.err { color: var(--danger); }
+    .scan-serial-row { margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .scan-serial-input {
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: 'SF Mono', Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--stage);
+      color: var(--text);
+      outline: none;
+      width: 190px;
+    }
+    .scan-serial-input:focus { border-color: var(--accent); }
+
+    /* Empty / loading state */
+    .empty-state {
+      text-align: center;
+      padding: 44px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: var(--text2);
+      line-height: 1.7;
+    }
+    .empty-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .empty-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+
+    /* Subtle local footer (detail-only) */
+    .footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    /* Cozy bottom toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Mobile-first responsive adjustments */
+    @media (max-width: 560px) {
+      body { padding: 16px 12px 44px; }
+      .header { margin-bottom: 16px; gap: 8px; }
+      .brand { gap: 8px; }
+      .brand-badge { width: 38px; height: 38px; border-radius: 11px; }
+      .header h1 { font-size: 16.5px; }
+      .brand-sub { font-size: 11.5px; }
+      .header-actions { gap: 5px; }
+      .eye-toggle { padding: 0 9px; height: 34px; font-size: 12px; gap: 4px; }
+      .btn-icon { width: 34px; height: 34px; }
+      .device-card { padding: 16px 15px 15px; border-radius: 22px; }
+      .climate-stage {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px 16px;
+        gap: 16px;
+      }
+      .climate-current-block { align-items: center; text-align: center; }
+      .temp-big { font-size: 52px; }
+      .target-single { justify-content: center; gap: 20px; }
+      .temp-btn { width: 52px; height: 52px; font-size: 26px; }
+      .target-range { justify-content: center; }
+      .off-status-box { text-align: center; }
+      .mode-seg { width: 100%; justify-content: space-between; }
+      .mode-btn { flex: 1; justify-content: center; padding: 9px 8px; font-size: 12.5px; }
+      .eco-btn { padding: 9px 14px; }
+      .sched-section { --sched-label-w: 36px; --sched-add-w: 34px; }
+      .sched-row { height: 44px; }
+      .sched-circle { width: 30px; height: 30px; font-size: 11px; }
+      .sched-circle.range { font-size: 9px; }
+      .sched-row-add button { width: 28px; height: 28px; font-size: 16px; }
+      .sched-editor { padding: 10px; }
+      .sched-edit-dot { display: none; }
+      .sched-pop-val { width: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-badge">
+        <img id="brandLogoImg" src="/nle-icon.png?v=2" alt="我们的 Nest 控制器" width="46" height="46">
+      </div>
+      <div class="brand-text">
+        <h1>我们的 Nest 控制器</h1>
+        <p class="brand-sub" id="greetingSub">温暖小家 · 随时掌握舒适室温</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="eyeToggle" class="eye-toggle" onclick="toggleDetails()" aria-pressed="false" title="当前已隐藏技术信息，点击睁眼显示更多详情">
+        <span class="icon" id="eyeToggleIcon"></span>
+        <span id="eyeToggleLabel">简洁</span>
+      </button>
+      <button type="button" onclick="loadDevices(true)" class="btn-icon" title="刷新设备状态" aria-label="刷新设备状态">
+        <span class="icon" id="refreshIcon"></span>
+      </button>
+      <a href="/account" id="accountLink" class="btn-icon" title="账号与家人手机管理" aria-label="账号与安全" style="display:none">
+        <span class="icon" id="accountIcon"></span>
+      </a>
+    </div>
+  </header>
+
+  <button type="button" class="setup-toggle detail-only" onclick="toggleSetup()" id="setupToggle">
+    <span class="setup-toggle-left">
+      <span class="icon" id="setupPlusIcon"></span>
+      <span>添加设备与连接信息</span>
+    </span>
+    <span class="icon chev" id="setupChevIcon"></span>
+  </button>
+
+  <div class="setup-content detail-only" id="setupContent">
+    <div class="setup-card">
+      <h2>本地服务连接信息</h2>
+      <div class="setup-info-row">
+        <span class="setup-info-label">接入地址</span>
+        <span class="setup-info-value" id="cloudregisterurl">正在加载...</span>
+        <button type="button" class="btn-copy" id="copyUrlBtn" onclick="copyCloudUrl()" title="复制接入地址">
+          <span class="icon" id="copyUrlIcon"></span> 复制
+        </button>
+      </div>
+      <div class="setup-info-row" style="margin-bottom: 14px;">
+        <span class="setup-info-label">配对模式</span>
+        <span id="pairingBadge"></span>
+        <span style="font-size:12px;color:var(--text3)" id="pairingHint"></span>
+      </div>
+      <div style="margin-top: 10px;">
+        <button type="button" class="btn-scan" onclick="scanDevices('scanResultsSetup')" id="btnScanSetup">
+          <span class="icon" id="scanSetupIcon"></span> 扫描局域网内的 Nest 设备
+        </button>
+        <div id="scanResultsSetup" style="display: none;" class="scan-panel"></div>
+      </div>
+      <div id="registerSection" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+        <h2>使用配对码注册新设备</h2>
+        <ol>
+          <li>在 Nest 温控器上进入 <strong>设置 &rarr; Nest 应用</strong></li>
+          <li>选择 <strong>获取输入密钥</strong> 生成 7 位配对码</li>
+          <li>在下方输入屏幕上显示的配对码完成绑定</li>
+        </ol>
+        <form id="registerForm" style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+          <input type="text" id="entryCode" placeholder="ABC-1234" maxlength="8" class="form-input" required />
+          <button type="submit" class="btn-primary">绑定设备</button>
+        </form>
+        <div id="registerResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="deviceList">
+    <div class="empty-state">
+      <div class="empty-icon"><span class="icon spin" id="loadingIcon"></span></div>
+      <div class="empty-title">正在连接家里的温控器...</div>
+    </div>
+  </main>
+
+  <p class="footer-note detail-only">本地家庭服务运行中 · 所有温控数据仅保存在家中电脑</p>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const BASE_PATH = document.body.dataset.ingressPath || '';
+    if (BASE_PATH) {
+      const logoImg = document.getElementById('brandLogoImg');
+      if (logoImg) logoImg.src = BASE_PATH + '/nle-icon.png?v=2';
+    }
+    if (document.body.dataset.login) {
+      document.getElementById('accountLink').style.display = '';
+      const _fetch = window.fetch;
+      window.fetch = async (...args) => {
+        const r = await _fetch(...args);
+        if (r.status === 401) location.href = '/login';
+        return r;
+      };
+    }
+
+    // Crisp inline SVG icon library (zero external CDN dependency)
+    function svg(paths, size = 16) {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+    }
+    const ICONS = {
+      eyeOpen: (s = 16) => svg('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', s),
+      eyeClosed: (s = 16) => svg('<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>', s),
+      refresh: (s = 17) => svg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>', s),
+      user: (s = 18) => svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', s),
+      plus: (s = 16) => svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', s),
+      chevRight: (s = 16) => svg('<polyline points="9 18 15 12 9 6"/>', s),
+      copy: (s = 14) => svg('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', s),
+      check: (s = 14) => svg('<polyline points="20 6 9 17 4 12"/>', s),
+      radar: (s = 16) => svg('<circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="3"/>', s),
+      lock: (s = 13) => svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', s),
+      unlock: (s = 13) => svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>', s),
+      pencil: (s = 14) => svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>', s),
+      trash: (s = 15) => svg('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>', s),
+      droplet: (s = 14) => svg('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>', s),
+      dropletOff: (s = 14) => svg('<path d="M12 2.69l5.66 5.66a8 8 0 0 1 1.38 8.35"/><path d="M6.34 8.35a8 8 0 0 0 10.6 10.6"/><line x1="2" y1="2" x2="22" y2="22"/>', s),
+      flame: (s = 14) => svg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>', s),
+      snowflake: (s = 14) => svg('<line x1="12" y1="2" x2="12" y2="22"/><line x1="4.93" y1="7" x2="19.07" y2="17"/><line x1="19.07" y1="7" x2="4.93" y2="17"/>', s),
+      autoMode: (s = 14) => svg('<polyline points="17 2 21 6 17 10"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>', s),
+      power: (s = 14) => svg('<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>', s),
+      leaf: (s = 15) => svg('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>', s),
+      fan: (s = 14) => svg('<path d="M12 12c-2-2.67-2-6 0-8 2 2 2 5.33 0 8z"/><path d="M12 12c2.67-2 6-2 8 0-2 2-5.33 2-8 0z"/><path d="M12 12c2 2.67 2 6 0 8-2-2-2-5.33 0-8z"/><path d="M12 12c-2.67 2-6 2-8 0 2-2 5.33-2 8 0z"/><circle cx="12" cy="12" r="1.5"/>', s),
+      wind: (s = 14) => svg('<path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.59 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/>', s),
+      alert: (s = 14) => svg('<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>', s),
+      calendar: (s = 15) => svg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', s),
+      close: (s = 16) => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', s),
+      spinner: (s = 18) => svg('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>', s),
+      cog: (s = 14) => svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>', s),
+      home: (s = 26) => svg('<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/>', s),
+    };
+
+    // Mount static header icons
+    document.getElementById('refreshIcon').innerHTML = ICONS.refresh(17);
+    document.getElementById('accountIcon').innerHTML = ICONS.user(17);
+    document.getElementById('setupPlusIcon').innerHTML = ICONS.plus(16);
+    document.getElementById('setupChevIcon').innerHTML = ICONS.chevRight(16);
+    document.getElementById('copyUrlIcon').innerHTML = ICONS.copy(14);
+    document.getElementById('scanSetupIcon').innerHTML = ICONS.radar(16);
+    document.getElementById('loadingIcon').innerHTML = ICONS.spinner(24);
+
+    // Warm time-of-day greeting
+    function updateGreeting() {
+      const h = new Date().getHours();
+      let text = '温暖小家 · 随时掌握舒适室温';
+      if (h >= 5 && h < 11) text = '早安 · 祝你今天温暖舒心';
+      else if (h >= 11 && h < 14) text = '中午好 · 家里温度一目了然';
+      else if (h >= 14 && h < 18) text = '下午好 · 随时掌握舒适室温';
+      else if (h >= 18 && h < 23) text = '晚上好 · 愿今晚温暖惬意';
+      else text = '夜深了 · 愿家中恒温好眠';
+      document.getElementById('greetingSub').textContent = text;
+    }
+    updateGreeting();
+
+    // Toast notification helper
+    let _toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    // Eye-closed (clean cozy mode) / Eye-open (full details mode)
+    const DETAILS_KEY = 'nest_ui_show_details';
+    function isDetailsVisible() {
+      try { return localStorage.getItem(DETAILS_KEY) === '1'; } catch { return false; }
+    }
+    function applyDetailsState(show, announce) {
+      document.body.classList.toggle('details-hidden', !show);
+      const btn = document.getElementById('eyeToggle');
+      const iconEl = document.getElementById('eyeToggleIcon');
+      const labelEl = document.getElementById('eyeToggleLabel');
+      if (btn && iconEl && labelEl) {
+        btn.classList.toggle('open', show);
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        iconEl.innerHTML = show ? ICONS.eyeOpen(16) : ICONS.eyeClosed(16);
+        labelEl.textContent = show ? '详情' : '简洁';
+        btn.title = show
+          ? '正在显示全部信息，点击闭眼隐藏不必要信息'
+          : '已隐藏序列号、配对与高级设置，点击睁眼查看';
+      }
+      if (announce) {
+        showToast(show ? '已睁眼 · 显示全部设备信息' : '已闭眼 · 切换为温馨简洁模式');
+      }
+    }
+    function toggleDetails() {
+      const next = !isDetailsVisible();
+      try { localStorage.setItem(DETAILS_KEY, next ? '1' : '0'); } catch {}
+      applyDetailsState(next, true);
+    }
+    function openDetailsAndSetup() {
+      try { localStorage.setItem(DETAILS_KEY, '1'); } catch {}
+      applyDetailsState(true, false);
+      const toggle = document.getElementById('setupToggle');
+      const content = document.getElementById('setupContent');
+      if (toggle && content && !content.classList.contains('open')) {
+        toggle.classList.add('open');
+        content.classList.add('open');
+      }
+    }
+    applyDetailsState(isDetailsVisible(), false);
+
+    const pendingTargets = {};
+    let _ssePending = false;
+    let _scanActive = false;
+    let lastDevices = [];
+
+    loadDevices();
+    loadConfig();
+    setInterval(loadDevices, 30000);
+
+    // SSE live updates
+    function connectSSE() {
+      const es = new EventSource(BASE_PATH + '/api/events');
+      es.onmessage = function() {
+        if (activeEdit) { _ssePending = true; return; }
+        for (const k in scheduleCache) { if (scheduleCache[k].dirty) { _ssePending = true; return; } }
+        if (_scanActive) { _ssePending = true; return; }
+        loadDevices();
+      };
+      es.onerror = function() { es.close(); setTimeout(connectSSE, 5000); };
+    }
+    connectSSE();
+
+    async function loadConfig() {
+      try {
+        const r = await fetch(BASE_PATH + '/api/config');
+        const cfg = await r.json();
+        const urlEl = document.getElementById('cloudregisterurl');
+        const badgeEl = document.getElementById('pairingBadge');
+        const hintEl = document.getElementById('pairingHint');
+
+        if (urlEl) urlEl.textContent = cfg.cloudregisterurl || '';
+        if (badgeEl) {
+          const secure = cfg.require_device_pairing;
+          badgeEl.innerHTML = secure
+            ? '<span class="pairing-badge secure"><span class="icon">' + ICONS.lock(13) + '</span> 需配对码</span>'
+            : '<span class="pairing-badge open"><span class="icon">' + ICONS.unlock(13) + '</span> 自动接入</span>';
+        }
+        if (hintEl) {
+          hintEl.textContent = cfg.require_device_pairing
+            ? '新设备需输入 7 位配对码后才可连接'
+            : '同一局域网内的自托管 Nest 将自动接入';
+        }
+        const regSection = document.getElementById('registerSection');
+        if (regSection) regSection.style.display = cfg.require_device_pairing ? '' : 'none';
+      } catch (e) {
+        const urlEl = document.getElementById('cloudregisterurl');
+        if (urlEl) urlEl.textContent = '暂不可用';
+      }
+    }
+
+    function copyCloudUrl() {
+      const val = document.getElementById('cloudregisterurl').textContent;
+      if (!val || val === '正在加载...' || val === '暂不可用') return;
+      navigator.clipboard.writeText(val).then(() => {
+        const btn = document.getElementById('copyUrlBtn');
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<span class="icon">' + ICONS.check(14) + '</span> 已复制';
+          setTimeout(() => { btn.innerHTML = orig; }, 1500);
+        }
+        showToast('已复制接入地址');
+      });
+    }
+
+    function toggleSetup() {
+      document.getElementById('setupToggle').classList.toggle('open');
+      document.getElementById('setupContent').classList.toggle('open');
+    }
+
+    const entryCodeInput = document.getElementById('entryCode');
+    entryCodeInput.addEventListener('input', (e) => {
+      const input = e.target;
+      const isDeleting = e.inputType && e.inputType.startsWith('delete');
+      let v = input.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      if (v.length > 3 || (v.length === 3 && !isDeleting)) v = v.slice(0, 3) + '-' + v.slice(3, 7);
+      input.value = v;
+      if (v.length === 4 && !isDeleting) input.setSelectionRange(4, 4);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('entryCode').value.replace(/-/g, '').toUpperCase().trim();
+      const res = document.getElementById('registerResult');
+      if (code.length !== 7) {
+        res.innerHTML = '<p class="msg-error">请输入完整的 7 位配对码。</p>';
+        return;
+      }
+      res.innerHTML = '<p style="color:var(--text2);font-size:13.5px;margin-top:8px">正在绑定设备...</p>';
+      try {
+        const r = await fetch(BASE_PATH + '/api/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({code, userId: 'homeassistant'})
+        });
+        const j = await r.json();
+        if (j.success) {
+          res.innerHTML = '<p class="msg-success">' + esc(j.message || '绑定成功！') + '</p>';
+          document.getElementById('entryCode').value = '';
+          setTimeout(loadDevices, 1000);
+        } else {
+          res.innerHTML = '<p class="msg-error">' + esc(j.message || '绑定失败，请核对配对码。') + '</p>';
+        }
+      } catch (err) {
+        res.innerHTML = '<p class="msg-error">请求失败：' + esc(err.message) + '</p>';
+      }
+    });
+
+    function c2f(c) { return (c * 9 / 5) + 32; }
+    function f2c(f) { return (f - 32) * 5 / 9; }
+    function tempVal(t, s) { return t == null ? null : s === 'F' ? Math.round(c2f(t)) : Math.round(t * 2) / 2; }
+    function fmtTemp(t, s) { return t == null ? '--' : tempVal(t, s) + '°'; }
+    function stepSize(s) { return s === 'F' ? 1 : 0.5; }
+    function modeKey(m) { if (!m) return 'off'; const v = m.toLowerCase(); return (v === 'heat-cool' || v === 'range') ? 'auto' : v; }
+    function esc(s) { if (s == null) return ''; const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+    function jsStr(s) { return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }
+
+    function displayDeviceName(d) {
+      if (d.name && d.name.trim() && d.name.trim() !== d.serial) return d.name.trim();
+      return '我们的 Nest';
+    }
+
+    function relativeTime(iso) {
+      if (!iso) return '';
+      const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return '刚刚在线';
+      if (s < 3600) return Math.floor(s / 60) + ' 分钟前在线';
+      if (s < 86400) return Math.floor(s / 3600) + ' 小时前在线';
+      return Math.floor(s / 86400) + ' 天前在线';
+    }
+
+    let _refreshTimers = [];
+    function scheduleRefresh() {
+      _refreshTimers.forEach(t => clearTimeout(t));
+      _refreshTimers = [2000, 5000, 10000].map(ms => setTimeout(loadDevices, ms));
+    }
+
+    function copyApiKey(serial, btn) {
+      const d = lastDevices && lastDevices.find(x => x.serial === serial);
+      if (!d || !d.api_key) return;
+      navigator.clipboard.writeText(d.api_key).then(() => {
+        btn.innerHTML = ICONS.check(13);
+        showToast('已复制设备 api_key');
+        setTimeout(() => { btn.innerHTML = ICONS.copy(13); }, 1200);
+      });
+    }
+
+    async function sendCommand(serial, command, value) {
+      try {
+        const r = await fetch(BASE_PATH + '/command', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serial, command, value})
+        });
+        const j = await r.json();
+        if (!j.success) {
+          console.error('Command failed:', j.message);
+          showToast('指令发送失败：' + (j.message || '请稍后重试'));
+        }
+        scheduleRefresh();
+        return j;
+      } catch (err) {
+        console.error('Command error:', err);
+        showToast('网络波动，请检查连接后重试');
+      }
+    }
+
+    function adjustTemp(serial, currentTarget, scale, delta, field) {
+      if (currentTarget == null || isNaN(currentTarget)) return;
+      const step = stepSize(scale);
+      const cur = tempVal(currentTarget, scale);
+      const nv = cur + delta * step;
+      const nc = scale === 'F' ? f2c(nv) : nv;
+      if (!pendingTargets[serial]) pendingTargets[serial] = {};
+      if (field === 'target') pendingTargets[serial].target = nc;
+      else pendingTargets[serial][field] = nc;
+      renderDevices(lastDevices);
+      if (field === 'target') {
+        showToast('目标温度已设为 ' + nv + '°' + scale);
+        sendCommand(serial, 'set_temperature', nc);
+      } else {
+        const d = lastDevices.find(x => x.serial === serial);
+        const low = field === 'low' ? nc : (pendingTargets[serial]?.low ?? d.target_temperature_low);
+        const high = field === 'high' ? nc : (pendingTargets[serial]?.high ?? d.target_temperature_high);
+        showToast('目标区间已更新');
+        sendCommand(serial, 'set_temperature', {low, high});
+      }
+    }
+
+    const MODE_CN = { heat: '制热', cool: '制冷', 'heat-cool': '自动调温', emergency: '应急制热', off: '关闭' };
+    function setMode(serial, mode) {
+      sendCommand(serial, 'set_mode', mode);
+      const d = lastDevices.find(x => x.serial === serial);
+      if (d) { d.mode = mode; renderDevices(lastDevices); }
+      showToast('已切换为「' + (MODE_CN[mode] || mode) + '」模式');
+    }
+
+    function toggleEco(serial, cur) {
+      sendCommand(serial, 'set_away', !cur);
+      const d = lastDevices.find(x => x.serial === serial);
+      if (d) { d.eco_mode = !cur ? 'manual-eco' : null; renderDevices(lastDevices); }
+      showToast(!cur ? '已开启节能模式' : '已恢复日常温度控制');
+    }
+
+    function setFan(serial, mode) {
+      const value = (mode === 'auto' || mode === 'on') ? mode : Number(mode);
+      sendCommand(serial, 'set_fan', value);
+      const d = lastDevices.find(x => x.serial === serial);
+      if (d) {
+        if (value === 'on') { d.fan_timer_active = true; showToast('已开启持续送风'); }
+        else if (value === 'auto') { d.fan_timer_active = false; d.fan_timer_timeout = 0; showToast('送风已恢复自动'); }
+        else {
+          d.fan_timer_active = true;
+          d.fan_timer_timeout = Math.floor(Date.now() / 1000) + value;
+          const mins = Math.round(value / 60);
+          showToast('已设定定时送风 ' + (mins >= 60 ? (mins / 60) + ' 小时' : mins + ' 分钟'));
+        }
+        renderDevices(lastDevices);
+      }
+    }
+
+    async function renameDevice(serial) {
+      const d = lastDevices.find(x => x.serial === serial);
+      const current = d && d.name && d.name !== serial ? d.name : '';
+      const name = prompt('给这台温控器起个温馨的名字（留空则显示默认名称）：', current);
+      if (name === null) return;
+      const j = await sendCommand(serial, 'set_label', name.trim());
+      if (j && !j.success) alert('修改名称失败：' + (j.message || '未知错误'));
+      else showToast('设备名称已更新');
+    }
+
+    function adjustHumidity(serial, current, delta) {
+      const target = Math.max(10, Math.min(60, current + delta));
+      sendCommand(serial, 'set_device_setting', { target_humidity: target });
+      const d = lastDevices.find(x => x.serial === serial);
+      if (d) {
+        d.target_humidity = target;
+        renderDevices(lastDevices);
+      }
+      showToast('目标湿度已设为 ' + target + '%');
+    }
+
+    // --- Schedule ---
+    const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const DAY_FULL = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+    const scheduleCache = {};
+    let activeEdit = null;
+
+    function secsToTime(s) {
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+
+    function normalizeDays(days) {
+      if (!days) return {};
+      const out = {};
+      for (const dk of Object.keys(days)) {
+        const d = days[dk];
+        if (Array.isArray(d)) { out[dk] = d; continue; }
+        out[dk] = Object.keys(d).sort((a, b) => parseInt(a) - parseInt(b)).map(k => d[k]);
+      }
+      return out;
+    }
+
+    function denormalizeDays(days) {
+      const out = {};
+      for (const dk of Object.keys(days)) {
+        const arr = days[dk];
+        const d = {};
+        arr.forEach((e, i) => { d[String(i)] = e; });
+        out[dk] = d;
+      }
+      return out;
+    }
+
+    async function toggleSchedule(serial) {
+      const sc = scheduleCache[serial] || {};
+      sc.open = !sc.open;
+      scheduleCache[serial] = sc;
+      if (!sc.open && activeEdit && activeEdit.serial === serial) activeEdit = null;
+      if (sc.open && !sc.schedule) {
+        sc.loading = true;
+        renderDevices(lastDevices);
+        try {
+          const r = await fetch(BASE_PATH + '/api/schedule?serial=' + encodeURIComponent(serial));
+          const j = await r.json();
+          if (j.schedule) j.schedule.days = normalizeDays(j.schedule.days);
+          sc.schedule = j.schedule;
+          sc.original = JSON.parse(JSON.stringify(j.schedule));
+          sc.loading = false;
+        } catch (e) {
+          sc.loading = false;
+          sc.error = e.message;
+        }
+      }
+      renderDevices(lastDevices);
+    }
+
+    function circleTemp(entry, scale) {
+      if (entry['temp-min'] != null && entry['temp-max'] != null) {
+        return '<span style="opacity:.75">' + tempVal(entry['temp-min'], scale) + '</span><span>' + tempVal(entry['temp-max'], scale) + '</span>';
+      }
+      const t = entry.temp;
+      if (t == null) return '--';
+      return tempVal(t, scale);
+    }
+
+    function modeColor(entry, schedMode) {
+      const t = (entry.type || schedMode || 'HEAT').toUpperCase();
+      if (t === 'COOL') return 'cool';
+      if (t === 'RANGE') return 'range';
+      return 'heat';
+    }
+
+    function renderScheduleSection(serial, scale, schedMode) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.open) return '';
+      if (sc.loading) return '<div class="sched-section open"><span style="color:var(--text3);font-size:13px">正在加载温度日程...</span></div>';
+      if (sc.error) return '<div class="sched-section open"><span class="msg-error" style="font-size:13px">' + esc(sc.error) + '</span></div>';
+      if (!sc.schedule) return '<div class="sched-section open"><span style="color:var(--text3);font-size:13px">设备暂未同步日程数据。</span></div>';
+
+      const sched = sc.schedule;
+      const dataMode = (sched.schedule_mode || sched.mode || 'HEAT').toUpperCase();
+      const hvacMode = (schedMode || 'HEAT').toUpperCase();
+      const modeNameMap = { HEAT: '制热', COOL: '制冷', RANGE: '自动调温' };
+
+      if (hvacMode !== 'OFF' && hvacMode !== 'EMERGENCY' && dataMode !== hvacMode) {
+        if (!sc._pollTimer) {
+          sc._pollTimer = setInterval(async () => {
+            try {
+              const r = await fetch(BASE_PATH + '/api/schedule?serial=' + encodeURIComponent(serial));
+              const j = await r.json();
+              if (j.schedule) {
+                j.schedule.days = normalizeDays(j.schedule.days);
+                const newMode = (j.schedule.schedule_mode || j.schedule.mode || '').toUpperCase();
+                const curHvac = (lastDevices.find(x => x.serial === serial)?.mode || 'heat');
+                const curTarget = (curHvac === 'heat-cool' ? 'RANGE' : curHvac.toUpperCase());
+                if (newMode === curTarget) {
+                  clearInterval(sc._pollTimer);
+                  sc._pollTimer = null;
+                  sc.schedule = j.schedule;
+                  sc.original = JSON.parse(JSON.stringify(j.schedule));
+                  renderDevices(lastDevices);
+                }
+              }
+            } catch (e) {}
+          }, 5000);
+        }
+        return '<div class="sched-section open"><span style="color:var(--text3);font-size:13px;display:inline-flex;align-items:center;gap:6px">' +
+          '<span class="icon spin">' + ICONS.spinner(14) + '</span> 正在等待设备同步「' + (modeNameMap[hvacMode] || hvacMode) + '」日程...</span></div>';
+      }
+      if (sc._pollTimer) { clearInterval(sc._pollTimer); sc._pollTimer = null; }
+
+      const mode = dataMode;
+      const sq = jsStr(serial);
+
+      let gridlines = '';
+      for (let h = 0; h <= 24; h += 2) {
+        gridlines += '<div class="sched-gridline" style="left:' + ((h / 24) * 100) + '%"></div>';
+      }
+
+      let daysHtml = '<div class="sched-grid">';
+      for (let di = 0; di < 7; di++) {
+        const dk = String(di);
+        const entries = (sched.days && sched.days[dk]) || [];
+        let circles = '';
+        entries.forEach((entry, ei) => {
+          if (entry.entry_type === 'continuation') return;
+          const pct = ((entry.time || 0) / 86400) * 100;
+          const temp = circleTemp(entry, scale);
+          const color = modeColor(entry, mode);
+          const isSelected = activeEdit && activeEdit.serial === serial &&
+            activeEdit.dayIdx === di && activeEdit.entryIdx === ei;
+          circles += '<div class="sched-circle ' + color + (isSelected ? ' selected' : '') + '" style="left:' + pct + '%"' +
+            ' onpointerdown="startDrag(event,' + sq + ',' + di + ',' + ei + ')"' +
+            ' onclick="editSetpoint(' + sq + ',' + di + ',' + ei + ')"' +
+            ' title="' + secsToTime(entry.time || 0) + '">' +
+            temp +
+            '<span class="circle-del" onclick="event.stopPropagation();removeSetpoint(' + sq + ',' + di + ',' + ei + ')">&times;</span>' +
+          '</div>';
+        });
+        const dayActive = activeEdit && activeEdit.serial === serial && activeEdit.dayIdx === di;
+        daysHtml += '<div class="sched-row">' +
+          '<button type="button" class="sched-day-label' + (dayActive ? ' active' : '') + '" onclick="editDay(' + sq + ',' + di + ')" title="编辑' + DAY_FULL[di] + '">' + DAY_NAMES[di] + '</button>' +
+          '<div class="sched-timeline">' + gridlines + circles + '</div>' +
+          '<div class="sched-row-add"><button type="button" onclick="addSetpoint(' + sq + ',' + di + ')" title="添加时间点" aria-label="添加时间点">+</button></div>' +
+        '</div>';
+      }
+      daysHtml += '</div>';
+
+      let axisHtml = '<div class="sched-axis">';
+      for (let h = 0; h < 24; h += 2) {
+        axisHtml += '<span class="sched-axis-label" style="left:' + ((h / 24) * 100) + '%">' + String(h).padStart(2, '0') + '</span>';
+      }
+      axisHtml += '</div>';
+
+      const dirtyClass = sc.dirty ? '' : ' style="display:none"';
+      const saveHtml = '<div class="sched-save-row" id="schedSave_' + esc(serial) + '"' + dirtyClass + '>' +
+        '<button type="button" class="btn-primary" onclick="saveSchedule(' + sq + ')" style="font-size:13px;padding:7px 16px">保存日程</button>' +
+        '<button type="button" class="btn-secondary" onclick="resetSchedule(' + sq + ')" style="font-size:13px;padding:6px 14px">重置修改</button>' +
+        '<span class="sched-save-msg" id="schedMsg_' + esc(serial) + '"></span>' +
+      '</div>';
+
+      const editorHtml = (activeEdit && activeEdit.serial === serial)
+        ? buildDayEditorHtml(serial, activeEdit.dayIdx, scale, mode)
+        : '';
+
+      return '<div class="sched-section open">' + daysHtml + axisHtml + editorHtml + saveHtml + '</div>';
+    }
+
+    function markDirty(serial) {
+      const sc = scheduleCache[serial];
+      if (sc) sc.dirty = true;
+      const el = document.getElementById('schedSave_' + serial);
+      if (el) el.style.display = 'flex';
+      const msg = document.getElementById('schedMsg_' + serial);
+      if (msg) msg.textContent = '';
+    }
+
+    function ensureDays(sched) {
+      if (!sched.days) sched.days = {};
+      for (let i = 0; i < 7; i++) {
+        if (!sched.days[String(i)]) sched.days[String(i)] = [];
+      }
+    }
+
+    function removeSetpoint(serial, dayIdx, entryIdx) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      ensureDays(sc.schedule);
+      const dk = String(dayIdx);
+      sc.schedule.days[dk].splice(entryIdx, 1);
+      if (activeEdit && activeEdit.serial === serial && activeEdit.dayIdx === dayIdx) {
+        if (activeEdit.entryIdx === entryIdx) activeEdit.entryIdx = -1;
+        else if (activeEdit.entryIdx > entryIdx) activeEdit.entryIdx--;
+      }
+      markDirty(serial);
+      renderDevices(lastDevices);
+    }
+
+    function addSetpoint(serial, dayIdx) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      ensureDays(sc.schedule);
+      const mode = (sc.schedule.schedule_mode || 'HEAT').toUpperCase();
+      const dk = String(dayIdx);
+      const entries = sc.schedule.days[dk];
+      const setpoints = entries.filter(e => e.entry_type !== 'continuation');
+      const lastTime = setpoints.length > 0 ? Math.max(...setpoints.map(e => e.time || 0)) + 3600 : 25200;
+      const newEntry = { type: mode, time: Math.min(lastTime, 82800), entry_type: 'setpoint' };
+      if (mode === 'RANGE') { newEntry['temp-min'] = 18.0; newEntry['temp-max'] = 22.0; }
+      else { newEntry.temp = 20.0; }
+      entries.push(newEntry);
+      activeEdit = {serial, dayIdx, entryIdx: entries.length - 1};
+      markDirty(serial);
+      renderDevices(lastDevices);
+    }
+
+    const DRAG_THRESHOLD_PX = 6;
+    let dragSuppressClick = false;
+    function startDrag(event, serial, dayIdx, entryIdx) {
+      if (event.target.closest('.circle-del')) return;
+      if (event.pointerType === 'mouse') {
+        if (event.button !== 0) return;
+        event.preventDefault();
+      }
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      const entry = sc.schedule.days[String(dayIdx)][entryIdx];
+      if (!entry) return;
+
+      const circle = event.currentTarget;
+      const timeline = circle.parentElement;
+      const rect = timeline.getBoundingClientRect();
+      const pointerId = event.pointerId;
+      const startX = event.clientX;
+      let moved = false;
+      let label = null;
+
+      function onMove(e) {
+        if (e.pointerId !== pointerId) return;
+        if (!moved) {
+          if (Math.abs(e.clientX - startX) < DRAG_THRESHOLD_PX) return;
+          moved = true;
+          circle.classList.add('dragging');
+          label = document.createElement('span');
+          label.className = 'sched-drag-label';
+          circle.appendChild(label);
+        }
+        e.preventDefault();
+        const pct = (e.clientX - rect.left) / rect.width;
+        const timeSecs = Math.round(Math.max(0, Math.min(pct, 1)) * 86400 / 900) * 900;
+        entry.time = Math.min(timeSecs, 86400 - 900);
+        circle.style.left = ((entry.time / 86400) * 100) + '%';
+        circle.title = secsToTime(entry.time);
+        label.textContent = secsToTime(entry.time);
+      }
+      function onEnd(e) {
+        if (e.pointerId !== pointerId) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        if (label) label.remove();
+        circle.classList.remove('dragging');
+        if (moved) {
+          dragSuppressClick = true;
+          setTimeout(() => { dragSuppressClick = false; }, 50);
+          markDirty(serial);
+          renderDevices(lastDevices);
+        }
+      }
+      window.addEventListener('pointermove', onMove, {passive: false});
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    }
+
+    function editSetpoint(serial, dayIdx, entryIdx) {
+      if (dragSuppressClick) return;
+      if (activeEdit && activeEdit.serial === serial &&
+          activeEdit.dayIdx === dayIdx && activeEdit.entryIdx === entryIdx) {
+        closeEditor();
+        return;
+      }
+      activeEdit = {serial, dayIdx, entryIdx};
+      renderDevices(lastDevices);
+    }
+
+    function editDay(serial, dayIdx) {
+      if (activeEdit && activeEdit.serial === serial && activeEdit.dayIdx === dayIdx) {
+        closeEditor();
+        return;
+      }
+      activeEdit = {serial, dayIdx, entryIdx: -1};
+      renderDevices(lastDevices);
+    }
+
+    function closeEditor() {
+      if (!activeEdit) return;
+      activeEdit = null;
+      if (_ssePending) { _ssePending = false; loadDevices(); return; }
+      renderDevices(lastDevices);
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!activeEdit || dragSuppressClick) return;
+      if (!document.contains(e.target)) return;
+      if (e.target.closest('.sched-section')) return;
+      closeEditor();
+    });
+
+    function adjustSetpointTemp(serial, dayIdx, entryIdx, field, delta) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      const d = lastDevices.find(x => x.serial === serial);
+      const scale = d ? (d.temperature_scale || 'F') : 'F';
+      const step = scale === 'F' ? (5 / 9) : 0.5;
+      const entry = sc.schedule.days[String(dayIdx)][entryIdx];
+      if (!entry) return;
+      const cur = entry[field] || 20;
+      entry[field] = Math.max(4.5, Math.min(32.0, cur + delta * step));
+      markDirty(serial);
+      activeEdit = {serial, dayIdx, entryIdx};
+      renderDevices(lastDevices);
+    }
+
+    function typeSetpointTemp(serial, dayIdx, entryIdx, field, inputEl) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      const d = lastDevices.find(x => x.serial === serial);
+      const scale = d ? (d.temperature_scale || 'F') : 'F';
+      const entry = sc.schedule.days[String(dayIdx)][entryIdx];
+      if (!entry) return;
+      const val = parseFloat(inputEl.value);
+      if (isNaN(val)) return;
+      const celsius = scale === 'F' ? f2c(val) : val;
+      entry[field] = Math.max(4.5, Math.min(32.0, celsius));
+      markDirty(serial);
+    }
+
+    function secsToInputTime(s) {
+      s = Math.max(0, Math.min(s || 0, 86400 - 60));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+
+    function setSetpointTime(serial, dayIdx, entryIdx, value) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      const entry = sc.schedule.days[String(dayIdx)][entryIdx];
+      const m = /^(\d{1,2}):(\d{2})/.exec(value || '');
+      if (!entry || !m) return;
+      entry.time = Math.min(parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60, 86400 - 60);
+      activeEdit = {serial, dayIdx, entryIdx};
+      markDirty(serial);
+      renderDevices(lastDevices);
+    }
+
+    function buildDayEditorHtml(serial, dayIdx, scale, schedMode) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return '';
+      const entries = (sc.schedule.days && sc.schedule.days[String(dayIdx)]) || [];
+      const sq = jsStr(serial);
+
+      function tempGroup(args, entry, field) {
+        const raw = entry[field];
+        const display = raw != null ? (scale === 'F' ? Math.round(c2f(raw)) : Math.round(raw * 2) / 2) : '--';
+        return '<div class="sched-pop-group">' +
+          '<button type="button" class="sched-pop-btn" onclick="adjustSetpointTemp(' + args + ',\'' + field + '\',-1)" aria-label="降低温度">−</button>' +
+          '<input class="sched-pop-val" value="' + display + '" inputmode="decimal" aria-label="温度"' +
+          ' onchange="typeSetpointTemp(' + args + ',\'' + field + '\',this)"' +
+          ' onkeydown="if(event.key===\'Enter\')this.blur()"' +
+          ' onfocus="this.select()">' +
+          '<button type="button" class="sched-pop-btn" onclick="adjustSetpointTemp(' + args + ',\'' + field + '\',1)" aria-label="升高温度">+</button>' +
+        '</div>';
+      }
+
+      const order = entries
+        .map((e, i) => i)
+        .filter(i => entries[i].entry_type !== 'continuation')
+        .sort((a, b) => (entries[a].time || 0) - (entries[b].time || 0));
+
+      let rows = '';
+      order.forEach(ei => {
+        const entry = entries[ei];
+        const args = sq + ',' + dayIdx + ',' + ei;
+        const mode = (entry.type || schedMode || 'HEAT').toUpperCase();
+        const temps = mode === 'RANGE'
+          ? tempGroup(args, entry, 'temp-min') + '<span class="sched-pop-sep">–</span>' + tempGroup(args, entry, 'temp-max')
+          : tempGroup(args, entry, 'temp');
+        const selected = activeEdit && activeEdit.entryIdx === ei;
+        rows += '<div class="sched-edit-row' + (selected ? ' selected' : '') + '">' +
+          '<span class="sched-edit-dot ' + modeColor(entry, schedMode) + '"></span>' +
+          '<input type="time" class="sched-time-input" step="900" value="' + secsToInputTime(entry.time) + '"' +
+            ' aria-label="时间" onchange="setSetpointTime(' + args + ',this.value)">' +
+          '<div class="sched-edit-temps">' + temps + '<span class="sched-pop-unit">°' + esc(scale) + '</span></div>' +
+          '<span class="sched-edit-spacer"></span>' +
+          '<button type="button" class="sched-del-btn" onclick="removeSetpoint(' + args + ')" title="删除时间点" aria-label="删除时间点">' +
+            ICONS.trash(15) + '</button>' +
+        '</div>';
+      });
+      if (!rows) rows = '<div class="sched-editor-empty">' + DAY_FULL[dayIdx] + ' 还没有设定温度时间点。</div>';
+
+      return '<div class="sched-editor">' +
+        '<div class="sched-editor-head">' +
+          '<span>' + DAY_FULL[dayIdx] + ' 温度计划</span>' +
+          '<button type="button" class="btn-mini-icon" onclick="closeEditor()" title="关闭" aria-label="关闭">' + ICONS.close(16) + '</button>' +
+        '</div>' +
+        rows +
+        '<div class="sched-editor-foot">' +
+          '<button type="button" class="btn-secondary" onclick="addSetpoint(' + sq + ',' + dayIdx + ')"><span class="icon">' + ICONS.plus(14) + '</span> 添加时间点</button>' +
+          '<button type="button" class="btn-primary" onclick="closeEditor()" style="padding:7px 16px;font-size:13px">完成</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function resetSchedule(serial) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.original) return;
+      sc.schedule = JSON.parse(JSON.stringify(sc.original));
+      sc.dirty = false;
+      activeEdit = null;
+      renderDevices(lastDevices);
+      showToast('已重置日程修改');
+    }
+
+    async function saveSchedule(serial) {
+      const sc = scheduleCache[serial];
+      if (!sc || !sc.schedule) return;
+      const msg = document.getElementById('schedMsg_' + serial);
+      if (msg) { msg.textContent = '正在保存...'; msg.style.color = 'var(--text2)'; }
+      const payload = Object.assign({}, sc.schedule, { days: denormalizeDays(sc.schedule.days) });
+      const result = await sendCommand(serial, 'set_schedule', payload);
+      if (result && result.success) {
+        sc.dirty = false;
+        sc.original = JSON.parse(JSON.stringify(sc.schedule));
+        if (msg) { msg.textContent = '已保存到温控器'; msg.style.color = 'var(--eco)'; }
+        showToast('温度日程已保存');
+        const saveEl = document.getElementById('schedSave_' + serial);
+        if (saveEl) setTimeout(() => { saveEl.style.display = 'none'; }, 1500);
+      } else {
+        if (msg) { msg.textContent = (result && result.message) || '保存失败'; msg.style.color = 'var(--danger)'; }
+      }
+    }
+
+    function getHvacState(d) {
+      const h = d.hvac || {};
+      const heating = h.heater || h.alt_heat || h.heat_x2 || h.heat_x3;
+      const auxHeat = h.aux_heat;
+      const emerHeat = h.emer_heat;
+      const cooling = h.ac || h.cool_x2 || h.cool_x3;
+      const fanCooling = h.fan_cooling;
+      const fan = h.fan || d.fan_timer_active;
+      const humidifier = h.humidifier;
+      const dehumidifier = h.dehumidifier || h.auto_dehum;
+      const anyHeat = heating || auxHeat || emerHeat;
+      const anyCool = cooling || fanCooling;
+      return { heating, auxHeat, emerHeat, cooling, fanCooling, fan, humidifier, dehumidifier, anyHeat, anyCool };
+    }
+
+    function cardGlowClass(st) {
+      let cls = '';
+      if (st.anyHeat) cls += ' glow-heat';
+      if (st.anyCool) cls += ' glow-cool';
+      return cls;
+    }
+
+    function renderHvacStatus(d) {
+      const st = getHvacState(d);
+      let pills = '';
+
+      if (st.emerHeat) {
+        pills += '<span class="hvac-pill pill-emer"><span class="icon">' + ICONS.alert(14) + '</span> 应急制热中</span>';
+      }
+      if (st.auxHeat) {
+        pills += '<span class="hvac-pill pill-heat"><span class="icon">' + ICONS.flame(14) + '</span> 辅助制热中</span>';
+      }
+      if (st.heating) {
+        const stage = d.hvac.heat_x3 ? '（三段）' : d.hvac.heat_x2 ? '（二段）' : '';
+        pills += '<span class="hvac-pill pill-heat"><span class="icon">' + ICONS.flame(14) + '</span> 正在制热' + stage + '</span>';
+      }
+      if (st.cooling) {
+        const stage = d.hvac.cool_x3 ? '（三段）' : d.hvac.cool_x2 ? '（二段）' : '';
+        pills += '<span class="hvac-pill pill-cool"><span class="icon">' + ICONS.snowflake(14) + '</span> 正在制冷' + stage + '</span>';
+      }
+      if (st.fanCooling) {
+        pills += '<span class="hvac-pill pill-cool"><span class="icon">' + ICONS.wind(14) + '</span> 清风节能</span>';
+      }
+      if (st.fan) {
+        pills += '<span class="hvac-pill pill-fan"><span class="icon spin">' + ICONS.fan(14) + '</span> 正在送风</span>';
+      }
+      if (st.humidifier && d.target_humidity_enabled && d.humidity != null && d.target_humidity != null) {
+        const current = d.humidity;
+        const target = d.target_humidity;
+        const pct = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
+        pills += '<span class="hvac-pill pill-humid"><span class="icon">' + ICONS.droplet(14) + '</span>' +
+          '<span class="humid-gauge">' +
+            '<span class="humid-bar-track"><span class="humid-bar-fill" style="width:' + pct + '%"></span></span>' +
+            '<span class="humid-label">加湿 ' + current + ' → ' + target + '%</span>' +
+          '</span>' +
+        '</span>';
+      } else if (st.humidifier) {
+        pills += '<span class="hvac-pill pill-humid"><span class="icon">' + ICONS.droplet(14) + '</span> 正在加湿</span>';
+      }
+      if (st.dehumidifier) {
+        pills += '<span class="hvac-pill pill-humid"><span class="icon">' + ICONS.dropletOff(14) + '</span> 正在除湿</span>';
+      }
+
+      return pills ? '<div class="hvac-status">' + pills + '</div>' : '';
+    }
+
+    function renderDevices(devices) {
+      lastDevices = devices;
+      const el = document.getElementById('deviceList');
+      if (!devices.length) {
+        el.innerHTML =
+          '<div class="empty-state">' +
+            '<div class="empty-icon">' + ICONS.home(28) + '</div>' +
+            '<div class="empty-title">还没有已连接的 Nest 温控器</div>' +
+            '<p style="font-size:13.5px;color:var(--text2)">温控器连上家中 Wi-Fi 后会自动出现，你也可以手动扫描局域网发现设备。</p>' +
+            '<div class="empty-actions">' +
+              '<button type="button" class="btn-scan" onclick="scanDevices(\'scanResultsEmpty\')"><span class="icon">' + ICONS.radar(16) + '</span> 扫描局域网设备</button>' +
+              '<button type="button" class="btn-secondary" onclick="openDetailsAndSetup()">查看连接说明</button>' +
+            '</div>' +
+            '<div id="scanResultsEmpty" style="display:none;text-align:left;margin-top:16px;"></div>' +
+          '</div>';
+        return;
+      }
+
+      el.innerHTML = '<div class="devices">' + devices.map(d => {
+        const on = d.is_available;
+        const scale = d.temperature_scale || 'F';
+        const mk = modeKey(d.mode);
+        const p = pendingTargets[d.serial] || {};
+        const tgt = p.target ?? d.target_temperature;
+        const tLow = p.low ?? d.target_temperature_low;
+        const tHigh = p.high ?? d.target_temperature_high;
+        const S = d.serial;
+        const sq = jsStr(S);
+        const cap = d.capabilities || {};
+
+        const hvacSt = getHvacState(d);
+        const hvacStatusHtml = renderHvacStatus(d);
+
+        const ls = !on && d.last_seen ? '<div class="card-last-seen">' + esc(relativeTime(d.last_seen)) + '</div>' : '';
+        const leafHtml = d.has_leaf ? '<span class="leaf-badge" title="当前设定处于环保节能温度">' + ICONS.leaf(18) + '</span>' : '';
+
+        const eco = d.eco_mode === 'manual-eco';
+        const autoEco = d.eco_mode === 'auto-eco';
+        const inEco = eco || autoEco;
+
+        let targetHtml = '';
+        if (mk === 'off') {
+          targetHtml =
+            '<div class="off-status-box">' +
+              '<div class="off-status-title">温控已关闭</div>' +
+              '<div class="off-status-sub">当前仅监测室内温度</div>' +
+            '</div>';
+        } else if (mk === 'emergency') {
+          targetHtml =
+            '<div class="off-status-box">' +
+              '<div class="off-status-title" style="color:var(--danger)">应急制热模式</div>' +
+              '<div class="off-status-sub">辅助热源运行中</div>' +
+            '</div>';
+        } else if (inEco) {
+          const ecoTemps = d.eco_temperatures || {};
+          if (mk === 'auto') {
+            targetHtml = '<div>' +
+              '<div class="target-range">' +
+                '<div class="range-group">' +
+                  '<span class="range-label eco-target-label">节能下限</span>' +
+                  '<div class="range-stepper">' +
+                    '<button type="button" class="range-btn disabled" disabled>−</button>' +
+                    '<span class="range-value eco-target-value">' + fmtTemp(ecoTemps.low, scale) + '</span>' +
+                    '<button type="button" class="range-btn disabled" disabled>+</button>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="range-sep">–</span>' +
+                '<div class="range-group">' +
+                  '<span class="range-label eco-target-label">节能上限</span>' +
+                  '<div class="range-stepper">' +
+                    '<button type="button" class="range-btn disabled" disabled>−</button>' +
+                    '<span class="range-value eco-target-value">' + fmtTemp(ecoTemps.high, scale) + '</span>' +
+                    '<button type="button" class="range-btn disabled" disabled>+</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="eco-schedule-hint">日常计划：' + fmtTemp(tLow, scale) + ' – ' + fmtTemp(tHigh, scale) + '</div>' +
+            '</div>';
+          } else {
+            const ecoTemp = mk === 'cool' ? ecoTemps.high : ecoTemps.low;
+            const ecoLabel = mk === 'cool' ? '节能最高温' : '节能最低温';
+            targetHtml = '<div>' +
+              '<div class="target-single">' +
+                '<button type="button" class="temp-btn disabled" disabled aria-label="节能模式中暂不可调">−</button>' +
+                '<div class="target-info">' +
+                  '<div class="target-label eco-target-label">' + ecoLabel + '</div>' +
+                  '<div class="target-value eco-target-value">' + fmtTemp(ecoTemp, scale) + leafHtml + '</div>' +
+                '</div>' +
+                '<button type="button" class="temp-btn disabled" disabled aria-label="节能模式中暂不可调">+</button>' +
+              '</div>' +
+              '<div class="eco-schedule-hint">原设定：' + fmtTemp(tgt, scale) + ' · 点击下方「节能」恢复</div>' +
+            '</div>';
+          }
+        } else if (mk === 'auto') {
+          targetHtml = '<div class="target-range">' +
+            '<div class="range-group">' +
+              '<span class="range-label">制热下限</span>' +
+              '<div class="range-stepper">' +
+                '<button type="button" class="range-btn" onclick="adjustTemp(' + sq + ',' + tLow + ',\'' + scale + '\',-1,\'low\')" aria-label="调低制热下限">−</button>' +
+                '<span class="range-value" style="color:var(--accent)">' + fmtTemp(tLow, scale) + '</span>' +
+                '<button type="button" class="range-btn" onclick="adjustTemp(' + sq + ',' + tLow + ',\'' + scale + '\',1,\'low\')" aria-label="调高制热下限">+</button>' +
+              '</div>' +
+            '</div>' +
+            '<span class="range-sep">–</span>' +
+            '<div class="range-group">' +
+              '<span class="range-label">制冷上限</span>' +
+              '<div class="range-stepper">' +
+                '<button type="button" class="range-btn" onclick="adjustTemp(' + sq + ',' + tHigh + ',\'' + scale + '\',-1,\'high\')" aria-label="调低制冷上限">−</button>' +
+                '<span class="range-value" style="color:var(--cool)">' + fmtTemp(tHigh, scale) + '</span>' +
+                '<button type="button" class="range-btn" onclick="adjustTemp(' + sq + ',' + tHigh + ',\'' + scale + '\',1,\'high\')" aria-label="调高制冷上限">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        } else {
+          const valTone = mk === 'cool' ? ' tone-cool' : mk === 'heat' ? ' tone-heat' : '';
+          const btnTone = mk === 'cool' ? ' btn-cool-tone' : '';
+          const tttMins = (d.time_to_target > 0 && (hvacSt.anyHeat || hvacSt.anyCool))
+            ? Math.max(1, Math.round((d.time_to_target - Date.now() / 1000) / 60))
+            : 0;
+          targetHtml = '<div class="target-single">' +
+            '<button type="button" class="temp-btn' + btnTone + '" onclick="adjustTemp(' + sq + ',' + tgt + ',\'' + scale + '\',-1,\'target\')" aria-label="调低目标温度">−</button>' +
+            '<div class="target-info">' +
+              '<div class="target-label">目标温度</div>' +
+              '<div class="target-value' + valTone + '">' + fmtTemp(tgt, scale) + leafHtml + '</div>' +
+              (tttMins > 0 ? '<div class="ttt-label" title="预计达到目标温度所需时间">约 ' + esc(tttMins) + ' 分钟到达</div>' : '') +
+            '</div>' +
+            '<button type="button" class="temp-btn' + btnTone + '" onclick="adjustTemp(' + sq + ',' + tgt + ',\'' + scale + '\',1,\'target\')" aria-label="调高目标温度">+</button>' +
+          '</div>';
+        }
+
+        const modes = [];
+        if (cap.can_heat !== false) modes.push('heat');
+        if (cap.can_cool !== false) modes.push('cool');
+        if (cap.can_heat !== false && cap.can_cool !== false) modes.push('auto');
+        if (cap.has_emer_heat) modes.push('emer');
+        modes.push('off');
+
+        const modeMeta = {
+          heat: { label: '制热', tip: '温暖制热模式', icon: ICONS.flame(14) },
+          cool: { label: '制冷', tip: '清爽制冷模式', icon: ICONS.snowflake(14) },
+          auto: { label: '自动', tip: '冷暖自动切换区间', icon: ICONS.autoMode(14) },
+          emer: { label: '应急', tip: '应急辅助制热', icon: ICONS.alert(14) },
+          off:  { label: '关闭', tip: '关闭制热与制冷', icon: ICONS.power(14) },
+        };
+
+        const modeBtns = modes.map(m => {
+          const active = (m === 'emer' ? mk === 'emergency' : mk === m);
+          const cls = 'mode-btn' + (active ? ' active m-' + m : '');
+          const apiVal = m === 'auto' ? 'heat-cool' : m === 'emer' ? 'emergency' : m;
+          const info = modeMeta[m];
+          return '<button type="button" class="' + cls + '" onclick="setMode(' + sq + ',\'' + apiVal + '\')" title="' + info.tip + '">' +
+            '<span class="icon">' + info.icon + '</span>' + info.label +
+          '</button>';
+        }).join('');
+
+        // Fan controls (hidden when eye closed; active fan pill still appears above if running)
+        const hasFan = cap.has_fan;
+        const fanActive = d.fan_timer_active;
+        let fanHtml = '';
+        if (hasFan) {
+          let timerLabel = '';
+          let fanTip = '持续送风';
+          if (fanActive && d.fan_timer_timeout) {
+            const mins = Math.max(0, Math.round((d.fan_timer_timeout - Date.now() / 1000) / 60));
+            if (mins > 0) {
+              timerLabel = '<span class="fan-timer">' + mins + '分</span>';
+              fanTip = '送风中 · 剩余 ' + mins + ' 分钟';
+            }
+          }
+          fanHtml =
+            '<div class="fan-seg detail-only">' +
+              '<button type="button" class="fan-btn' + (!fanActive ? ' active' : '') + '" onclick="setFan(' + sq + ',\'auto\')" title="随空调自动送风">送风自动</button>' +
+              '<button type="button" class="fan-btn' + (fanActive ? ' active' : '') + '" onclick="setFan(' + sq + ',\'on\')" title="' + esc(fanTip) + '">' +
+                '<span class="icon' + (fanActive ? ' spin' : '') + '">' + ICONS.fan(13) + '</span> 常开' + timerLabel +
+              '</button>' +
+              '<select class="fan-select" aria-label="定时送风" onchange="if(this.value){setFan(' + sq + ',this.value);this.value=\'\';}" title="按指定时长运行送风">' +
+                '<option value="">定时</option>' +
+                '<option value="900">15 分钟</option>' +
+                '<option value="1800">30 分钟</option>' +
+                '<option value="7200">2 小时</option>' +
+                '<option value="14400">4 小时</option>' +
+                '<option value="28800">8 小时</option>' +
+                '<option value="43200">12 小时</option>' +
+              '</select>' +
+            '</div>';
+        }
+
+        let humidHtml = '';
+        if ((cap.has_humidifier || cap.has_dehumidifier) && d.humidity != null) {
+          const th = d.target_humidity != null ? d.target_humidity : 50;
+          humidHtml =
+            '<div class="humid-ctl detail-only" title="目标湿度设定">' +
+              '<span style="padding:0 3px">目标湿度</span>' +
+              '<button type="button" class="range-btn" onclick="adjustHumidity(' + sq + ',' + th + ',-5)" title="调低目标湿度">−</button>' +
+              '<span class="range-value">' + esc(th) + '%</span>' +
+              '<button type="button" class="range-btn" onclick="adjustHumidity(' + sq + ',' + th + ',5)" title="调高目标湿度">+</button>' +
+            '</div>';
+        }
+
+        let safetyHtml = '';
+        if (d.safety_temp_activating_hvac) {
+          safetyHtml = '<span class="safety-pill" title="已触发家庭安全保护温度">' + ICONS.alert(13) + ' 安全保护</span>';
+        }
+
+        const schedOpen = scheduleCache[S] && scheduleCache[S].open;
+        const schedToggleCls = 'sched-toggle' + (schedOpen ? ' open' : '');
+        const schedTitleMap = { heat: '制热', cool: '制冷', auto: '自动调温' };
+        const schedHtml = renderScheduleSection(S, scale, mk === 'auto' ? 'RANGE' : mk.toUpperCase());
+
+        return '<article class="device-card' + cardGlowClass(hvacSt) + '">' +
+          '<div class="card-row-top">' +
+            '<div class="card-identity">' +
+              '<span class="online-dot ' + (on ? 'on' : 'off') + '" title="' + (on ? '设备在线' : '设备离线') + '"></span>' +
+              '<div style="min-width:0">' +
+                '<div class="name-line">' +
+                  '<h3>' + esc(displayDeviceName(d)) + '</h3>' +
+                  '<span class="status-chip ' + (on ? 'on' : 'off') + '">' + (on ? '在线' : '离线') + '</span>' +
+                  '<button type="button" class="btn-mini-icon detail-only" onclick="renameDevice(' + sq + ')" title="修改设备名称" aria-label="修改设备名称">' + ICONS.pencil(14) + '</button>' +
+                '</div>' +
+                '<div class="card-serial detail-only"><span class="card-serial-text">序列号：' + esc(S) + '</span></div>' +
+                (d.api_key
+                  ? '<div class="card-serial detail-only" title="本地接口所需 api_key"><span class="card-serial-text">api_key：' + esc(d.api_key) + '</span>' +
+                    '<button type="button" class="btn-mini-icon" onclick="copyApiKey(' + sq + ', this)" title="复制 api_key" aria-label="复制 api_key">' + ICONS.copy(13) + '</button></div>'
+                  : '') +
+                ls +
+              '</div>' +
+            '</div>' +
+            '<div class="card-meta">' +
+              (d.humidity != null
+                ? '<span class="humidity-pill" title="当前室内相对湿度"><span class="icon">' + ICONS.droplet(14) + '</span> 湿度 ' + esc(d.humidity) + '%</span>'
+                : '') +
+              safetyHtml +
+              '<button type="button" class="btn-delete detail-only" onclick="deleteDevice(' + sq + ')" title="移除此设备" aria-label="移除此设备">' + ICONS.trash(15) + '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="climate-stage">' +
+            '<div class="climate-current-block">' +
+              '<span class="climate-caption">当前室温</span>' +
+              '<div class="climate-current">' +
+                '<span class="temp-big">' + (tempVal(d.current_temperature, scale) ?? '--') + '</span>' +
+                '<span class="temp-unit">°' + esc(scale) + '</span>' +
+              '</div>' +
+            '</div>' +
+            targetHtml +
+          '</div>' +
+
+          hvacStatusHtml +
+
+          '<div class="card-row-controls">' +
+            '<div class="mode-seg" role="group" aria-label="运行模式">' + modeBtns + '</div>' +
+            '<button type="button" class="' + (eco ? 'eco-btn active' : autoEco ? 'eco-btn auto-eco' : 'eco-btn') + '"' +
+              ' onclick="toggleEco(' + sq + ',' + (eco || autoEco) + ')"' +
+              ' title="' + (eco ? '节能模式已开启，点击恢复日常计划' : autoEco ? '检测到外出已自动进入节能，点击恢复' : '开启节能省电模式') + '">' +
+              '<span class="icon">' + ICONS.leaf(15) + '</span> ' + (eco ? '节能中' : autoEco ? '自动节能' : '节能') +
+            '</button>' +
+            humidHtml +
+            '<span class="controls-spacer"></span>' +
+            fanHtml +
+          '</div>' +
+
+          '<button type="button" class="' + schedToggleCls + '" onclick="toggleSchedule(' + sq + ')">' +
+            '<span class="icon chev">' + ICONS.chevRight(15) + '</span>' +
+            '<span class="icon">' + ICONS.calendar(14) + '</span>' +
+            '<span>' + (schedTitleMap[mk] || '') + '温度日程</span>' +
+          '</button>' +
+          schedHtml +
+        '</article>';
+      }).join('') + '</div>';
+    }
+
+    async function loadDevices(force) {
+      if (!force && _scanActive) return;
+      if (force) _scanActive = false;
+      try {
+        const r = await fetch(BASE_PATH + '/api/devices');
+        const data = await r.json();
+        Object.keys(pendingTargets).forEach(k => delete pendingTargets[k]);
+        renderDevices(data.devices || []);
+        if (force) showToast('已刷新设备状态');
+      } catch (err) {
+        document.getElementById('deviceList').innerHTML =
+          '<div class="setup-card"><p class="msg-error">加载设备状态失败：' + esc(err.message) + '</p></div>';
+      }
+    }
+
+    async function deleteDevice(serial) {
+      const d = lastDevices.find(x => x.serial === serial);
+      const label = d ? displayDeviceName(d) + '（' + serial + '）' : serial;
+      if (!confirm('确定要从列表中移除 ' + label + ' 吗？')) return;
+      try {
+        const r = await fetch(BASE_PATH + '/api/device', {
+          method: 'DELETE',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({serial})
+        });
+        const j = await r.json();
+        if (j.success) {
+          showToast('设备已移除');
+          loadDevices();
+        } else {
+          alert('移除失败：' + (j.error || '未知错误'));
+        }
+      } catch (err) {
+        alert('请求失败：' + err.message);
+      }
+    }
+
+    // --- Nest network scan ---
+    async function scanDevices(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.style.display = '';
+      container.innerHTML = '<p style="color:var(--text2);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px"><span class="icon spin">' + ICONS.spinner(15) + '</span> 正在扫描局域网内的 Nest 设备...</p>';
+      document.querySelectorAll('.btn-scan').forEach(b => { b.disabled = true; });
+      try {
+        const r = await fetch(BASE_PATH + '/api/scan-network', {method: 'POST'});
+        const data = await r.json();
+        if (data.error) {
+          container.innerHTML = '<p class="msg-error">' + esc(data.error) + '</p>';
+          _scanActive = false;
+          return;
+        }
+        _scanActive = true;
+        renderScanResults(container, data);
+      } catch (err) {
+        _scanActive = false;
+        container.innerHTML = '<p class="msg-error">扫描失败：' + esc(err.message) + '</p>';
+      } finally {
+        document.querySelectorAll('.btn-scan').forEach(b => { b.disabled = false; });
+      }
+    }
+
+    function renderScanResults(container, data) {
+      const devices = data.devices || [];
+      if (!devices.length) {
+        container.innerHTML = '<p style="color:var(--text2);font-size:13px;text-align:center;">在 ' + esc(data.subnet) + ' 网段未发现可配置的 Nest 设备。</p>';
+        return;
+      }
+      container.innerHTML =
+        '<p style="font-size:12px;color:var(--text3);margin-bottom:8px;">在 ' + esc(data.subnet) + ' 发现 ' + devices.length + ' 台设备</p>' +
+        '<div>' +
+        devices.map(d => {
+          const rowId = 'scan-row-' + d.ip.replace(/\./g, '-');
+          return '<div class="scan-device-row" id="' + rowId + '">' +
+            '<div class="scan-device-ip">' + esc(d.ip) + '</div>' +
+            '<div class="scan-device-info">' +
+              (d.device_name ? '<div class="scan-device-name">' + esc(d.device_name) + '</div>' : '') +
+              '<div class="scan-device-url">' + esc(d.cloudregisterurl || '（未设置）') + '</div>' +
+            '</div>' +
+            '<div class="scan-device-actions">' +
+              (d.configured
+                ? '<span class="scan-status ok"><span class="icon">' + ICONS.check(14) + '</span> 已连接本机</span>'
+                : '<button type="button" class="btn-secondary" onclick="configureDevice(' + jsStr(d.ip) + ',' + jsStr(rowId) + ')"><span class="icon">' + ICONS.cog(14) + '</span> 接入本机</button>'
+              ) +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    async function configureDevice(ip, rowId) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      const actionsEl = row.querySelector('.scan-device-actions');
+      if (actionsEl) actionsEl.innerHTML = '<span class="icon spin" style="color:var(--text2)">' + ICONS.spinner(15) + '</span>';
+      try {
+        const r = await fetch(BASE_PATH + '/api/configure-nest', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ip})
+        });
+        const j = await r.json();
+        if (j.success) {
+          if (actionsEl) actionsEl.innerHTML = '<span class="scan-status ok"><span class="icon">' + ICONS.check(14) + '</span> 已配置 · ' + esc(j.device_name || ip) + '</span>';
+          const urlEl = row.querySelector('.scan-device-url');
+          if (urlEl) urlEl.textContent = '已指向本机家庭服务';
+        } else if (j.auth_required) {
+          const _scanRow = document.getElementById(rowId);
+          const _scanNameEl = _scanRow ? _scanRow.querySelector('.scan-device-name') : null;
+          const _scanName = _scanNameEl ? _scanNameEl.textContent.trim() : '';
+          const _knownDev = _scanName && lastDevices ? lastDevices.find(d => d.name === _scanName) : null;
+          const _prefill = (_knownDev && _knownDev.api_key) ? _knownDev.api_key : '';
+          if (actionsEl) actionsEl.innerHTML =
+            '<div>' +
+              '<p style="font-size:12px;color:var(--text2);margin-bottom:6px;">需要设备的 api_key <span style="font-size:11px;color:var(--text3)">（睁眼展开详情可在设备卡片查看）</span></p>' +
+              '<div class="scan-serial-row">' +
+                '<input type="text" class="scan-serial-input" id="serial-' + rowId + '" placeholder="输入设备 api_key" value="' + esc(_prefill) + '">' +
+                '<button type="button" class="btn-secondary" onclick="configureWithSerial(' + jsStr(ip) + ',' + jsStr(rowId) + ')">重试</button>' +
+              '</div>' +
+            '</div>';
+        } else {
+          if (actionsEl) actionsEl.innerHTML = '<span class="scan-status err"><span class="icon">' + ICONS.alert(14) + '</span> ' + esc(j.error || '配置失败') + '</span>';
+        }
+      } catch (err) {
+        if (actionsEl) actionsEl.innerHTML = '<span class="scan-status err"><span class="icon">' + ICONS.alert(14) + '</span> 请求出错：' + esc(err.message) + '</span>';
+      }
+    }
+
+    async function configureWithSerial(ip, rowId) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      const serialInput = document.getElementById('serial-' + rowId);
+      const serial = serialInput ? serialInput.value.trim() : '';
+      if (!serial) {
+        if (serialInput) { serialInput.focus(); serialInput.style.borderColor = 'var(--danger)'; }
+        return;
+      }
+      const actionsEl = row.querySelector('.scan-device-actions');
+      if (actionsEl) actionsEl.innerHTML = '<span class="icon spin" style="color:var(--text2)">' + ICONS.spinner(15) + '</span>';
+      try {
+        const r = await fetch(BASE_PATH + '/api/configure-nest', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ip, api_key: serial})
+        });
+        const j = await r.json();
+        if (j.success) {
+          if (actionsEl) actionsEl.innerHTML = '<span class="scan-status ok"><span class="icon">' + ICONS.check(14) + '</span> 已配置 · ' + esc(j.device_name || ip) + '</span>';
+          const urlEl = row.querySelector('.scan-device-url');
+          if (urlEl) urlEl.textContent = '已指向本机家庭服务';
+        } else {
+          const errMsg = j.error || '配置失败';
+          if (actionsEl) actionsEl.innerHTML =
+            '<div>' +
+              '<span class="scan-status err"><span class="icon">' + ICONS.alert(14) + '</span> ' + esc(errMsg) + '</span>' +
+              '<div class="scan-serial-row" style="margin-top:6px">' +
+                '<input type="text" class="scan-serial-input" id="serial-' + rowId + '" placeholder="输入设备 api_key" value="' + esc(serial) + '">' +
+                '<button type="button" class="btn-secondary" onclick="configureWithSerial(' + jsStr(ip) + ',' + jsStr(rowId) + ')">重试</button>' +
+              '</div>' +
+            '</div>';
+        }
+      } catch (err) {
+        if (actionsEl) actionsEl.innerHTML = '<span class="scan-status err"><span class="icon">' + ICONS.alert(14) + '</span> 请求出错：' + esc(err.message) + '</span>';
+      }
+    }
+  </script>
+</body>
+</html>

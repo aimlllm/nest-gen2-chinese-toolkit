@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+artifacts/
+private/
+.env
+*.ttf
+*.tgz
+*.jffs2
+*.raw
+*.bin
+*.rsa
+*.pem
+*.key
+.DS_Store

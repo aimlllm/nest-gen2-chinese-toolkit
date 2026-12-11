@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nest 控制器">
+  <meta name="theme-color" content="#FAF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1715" media="(prefers-color-scheme: dark)">
+  <title>账号与安全 · 我们的 Nest 控制器</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/nle-favicon.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/nle-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/nle-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="512x512" href="/nle-icon.png?v=2">
+  <style>
+    :root {
+      --accent: #D97742;
+      --accent-hover: #C2602C;
+      --accent-soft: rgba(217, 119, 66, 0.13);
+      --accent-text: #ffffff;
+      --bg: #FAF6F0;
+      --bg-glow: radial-gradient(circle at 50% 0%, #FFF4E6 0%, #FAF6F0 55%, #F4ECE1 100%);
+      --card: #FFFFFF;
+      --input-bg: #FAF7F2;
+      --text: #2D241E;
+      --text2: #6E5F53;
+      --text3: #9C8E82;
+      --border: #EAE0D4;
+      --hover: #F5EEE5;
+      --shadow: 0 10px 28px -12px rgba(114, 74, 42, 0.13), 0 2px 6px rgba(114, 74, 42, 0.04);
+      --error: #C9403A;
+      --ok: #2E8B6E;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #E8905D;
+        --accent-hover: #D97742;
+        --accent-soft: rgba(232, 144, 93, 0.16);
+        --accent-text: #1B1512;
+        --bg: #1A1715;
+        --bg-glow: radial-gradient(circle at 50% 0%, #2B221B 0%, #1A1715 60%, #14110F 100%);
+        --card: #25201C;
+        --input-bg: #1E1A17;
+        --text: #F7F1E9;
+        --text2: #B9ADA1;
+        --text3: #867A70;
+        --border: #383029;
+        --hover: #302924;
+        --shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.5);
+        --error: #F27C77;
+        --ok: #5EC2A2;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .title-group h1 { font-size: 21px; font-weight: 700; }
+    .title-group p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+    a.back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+    }
+    a.back-link:hover { opacity: 0.9; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h2 { font-size: 16px; font-weight: 650; }
+    p, .muted { font-size: 13px; color: var(--text2); line-height: 1.6; }
+    ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    li:first-child { border-top: none; padding-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input {
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--input-bg);
+      color: var(--text);
+      flex: 1;
+      min-width: 160px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    button:hover { background: var(--hover); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.danger:hover { border-color: var(--error); color: var(--error); }
+    code {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: block;
+    }
+    #qr { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    #qr svg { background: #fff; border-radius: 12px; padding: 6px; border: 1px solid var(--border); max-width: 220px; }
+    .msg { font-size: 13px; min-height: 1.2em; color: var(--ok); }
+    .error { color: var(--error); }
+    details.advanced-box summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text2);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.advanced-box summary::-webkit-details-marker { display: none; }
+    details.advanced-box[open] summary { margin-bottom: 10px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>账号与安全</h1>
+      <p>管理已登录的家人手机、登录密码与授权</p>
+    </div>
+    <div class="row">
+      <a href="/" class="back-link">← 返回控制器</a>
+      <button id="signOut" class="danger">退出登录</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>已登录的设备</h2>
+    <p>如果某部手机不再需要控制温控器，可以随时在这里撤销登录。</p>
+    <ul id="sessions"></ul>
+    <div class="row"><button id="signOutOthers" class="danger">退出其他所有设备</button></div>
+  </section>
+
+  <section>
+    <h2>扫码添加家人手机</h2>
+    <p>用家中 Wi-Fi 或已接入 Tailscale 的手机扫描下方二维码，即可免输入密码直接登录。二维码 10 分钟内单次有效。</p>
+    <div class="row"><button class="primary" id="addDevice">生成一次性登录二维码</button></div>
+    <div id="qr"></div>
+  </section>
+
+  <section>
+    <h2>修改访问密码</h2>
+    <form id="passwordForm" class="row">
+      <input type="password" id="current" placeholder="当前密码" autocomplete="current-password" required>
+      <input type="password" id="new" placeholder="新密码（至少 8 位）" autocomplete="new-password" minlength="8" required>
+      <button class="primary" type="submit">保存新密码</button>
+    </form>
+    <div class="msg" id="passwordMsg"></div>
+  </section>
+
+  <section>
+    <details class="advanced-box">
+      <summary>
+        <span>API 密钥（高级自动化脚本用）</span>
+        <span class="muted">展开 / 收起</span>
+      </summary>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p>用于脚本或自动化接入，请求头携带 <code style="display:inline;padding:2px 6px">Authorization: Bearer &lt;key&gt;</code>。</p>
+        <ul id="keys"></ul>
+        <form id="keyForm" class="row">
+          <input id="keyName" placeholder="密钥名称，例如：Home Assistant" maxlength="60">
+          <button class="primary" type="submit">创建密钥</button>
+        </form>
+        <div id="newKey"></div>
+      </div>
+    </details>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const localizeError = msg => {
+      if (!msg) return '请求失败';
+      if (msg === 'Current password is wrong') return '当前密码不正确，请重试。';
+      if (msg.startsWith('Password must be at least')) return '新密码至少需要 8 位字符。';
+      return msg;
+    };
+    const api = async (path, options = {}) => {
+      const r = await fetch(path, {headers: {'Content-Type': 'application/json'}, ...options});
+      if (r.status === 401) { location.href = '/login'; throw new Error('signed out'); }
+      const data = await r.json();
+      if (!r.ok) throw new Error(localizeError(data.error));
+      return data;
+    };
+    const when = ms => new Date(ms).toLocaleString('zh-CN');
+    function item(text, detail, buttonLabel, onClick) {
+      const li = document.createElement('li');
+      const info = document.createElement('div');
+      info.textContent = text;
+      const sub = document.createElement('div');
+      sub.className = 'muted';
+      sub.textContent = detail;
+      info.append(sub);
+      li.append(info);
+      if (buttonLabel) {
+        const b = document.createElement('button');
+        b.className = 'danger';
+        b.textContent = buttonLabel;
+        b.onclick = onClick;
+        li.append(b);
+      }
+      return li;
+    }
+
+    async function loadSessions() {
+      const list = $('sessions');
+      const sessions = await api('/api/auth/sessions');
+      list.replaceChildren(...sessions.map(s =>
+        item(
+          s.name + (s.current ? '（当前设备）' : ''),
+          '最近活跃：' + when(s.last_seen_at) + (s.remember ? '' : ' · 关闭浏览器后失效'),
+          s.current ? null : '下线',
+          async () => { await api('/api/auth/sessions/' + s.id, {method: 'DELETE'}); loadSessions(); }
+        )
+      ));
+    }
+
+    async function loadKeys() {
+      const keys = await api('/api/auth/api-keys');
+      $('keys').replaceChildren(...keys.map(k =>
+        item(
+          k.name + ' · ' + k.preview,
+          '创建于 ' + new Date(k.created_at).toLocaleDateString('zh-CN') + (k.last_used_at ? ' · 最近使用 ' + when(k.last_used_at) : ' · 尚未使用'),
+          '删除',
+          async () => {
+            if (confirm('确定删除密钥“' + k.name + '”吗？使用该密钥的自动化将立即失效。')) {
+              await api('/api/auth/api-keys/' + k.id, {method: 'DELETE'});
+              loadKeys();
+            }
+          }
+        )
+      ));
+    }
+
+    $('signOut').onclick = async () => { await api('/logout', {method: 'POST'}); location.href = '/login'; };
+    $('signOutOthers').onclick = async () => {
+      if (!confirm('确定让其他所有设备退出登录吗？')) return;
+      await api('/api/auth/sessions/sign-out-others', {method: 'POST'});
+      loadSessions();
+    };
+    $('addDevice').onclick = async () => {
+      const {url, svg} = await api('/api/auth/device-link', {method: 'POST'});
+      $('qr').innerHTML = svg;
+      const link = document.createElement('p');
+      link.className = 'muted';
+      link.style.wordBreak = 'break-all';
+      link.textContent = url;
+      $('qr').append(link);
+    };
+    $('passwordForm').onsubmit = async e => {
+      e.preventDefault();
+      const msg = $('passwordMsg');
+      try {
+        await api('/api/auth/password', {method: 'POST', body: JSON.stringify({current: $('current').value, new: $('new').value})});
+        msg.className = 'msg';
+        msg.textContent = '密码已更新。';
+        e.target.reset();
+      } catch (err) {
+        msg.className = 'msg error';
+        msg.textContent = err.message;
+      }
+    };
+    $('keyForm').onsubmit = async e => {
+      e.preventDefault();
+      const {key} = await api('/api/auth/api-keys', {method: 'POST', body: JSON.stringify({name: $('keyName').value})});
+      const p = document.createElement('p');
+      p.textContent = '请立即复制保存此密钥（离开页面后不再完整显示）：';
+      const c = document.createElement('code');
+      c.textContent = key;
+      $('newKey').replaceChildren(p, c);
+      e.target.reset();
+      loadKeys();
+    };
+
+    loadSessions();
+    loadKeys();
+  </script>
+</body>
+</html>

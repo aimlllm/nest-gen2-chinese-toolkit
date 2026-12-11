@@ -1,0 +1,12 @@
+{
+  "languages": ["en_US", "zh_CN"],
+  "icu_labels": {
+    "zh": "简体中文",
+    "en": "英文"
+  },
+  "decimal_mark": ".",
+  "date_format": "zh_cn",
+  "center_language_menu": true,
+  "add_language_back_button": true,
+  "language_back_label": "\ue011 返回"
+}
