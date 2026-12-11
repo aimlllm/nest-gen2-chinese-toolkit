@@ -2,7 +2,7 @@
 
 Revive a discontinued 2nd-generation Google Nest Learning Thermostat (`Display-2.8`, stock firmware `5.9.4-5`) with:
 
-- **100% Local Self-Hosted Control** via [NoLongerEvil-SelfHosted](https://github.com/codykociemba/NoLongerEvil-SelfHosted) (zero third-party IoT cloud) + warm Chinese Web Controller (**「我们的 Nest 控制器」**) with a Concise/Details eye-toggle and custom iPhone/macOS home-screen icons.
+- **Local Self-Hosted Control** via [NoLongerEvil-SelfHosted](https://github.com/codykociemba/NoLongerEvil-SelfHosted) (zero third-party IoT cloud) + warm Chinese Web Controller (**「我们的 Nest 控制器」**) with a Concise/Details eye-toggle and custom iPhone/macOS home-screen icons.
 - **Native Simplified Chinese UI (`zh_CN`)**: Complete 1,685-key translation catalog + `fontTools` glyph-append builder using open-source Noto Sans SC (preserving 100% of Nest's original Latin typography and Private Use Area UI icons).
 - **Zero-Assembly Declarative Customizer (`nest-config.json` + `scripts/nest_customize.py`)**: Toggle decimal marks (`.` vs `,`), date format (`12月11日` vs `12/11` vs stock), centered language menu, native Back button, and ICU language labels from a plain JSON file — automatically emitting a 2-second, SHA-256-verified SSH delta deployment script with `--rollback`.
 - **NAND Backup & BCH4 ECC Tools**: Python BCH4 ECC bit-flip corrector and JFFS2 rootfs extractor for raw 256 MiB NAND (+ 8 MiB OOB = 264 MiB) backups dumped via `unfr0zen`.
@@ -83,11 +83,10 @@ python3 scripts/nest_customize.py \
    pip install -r requirements.txt
    python3 scripts/build_resources.py \
      --stock-root private/stock-j49-5.9.4-5 \
-     --catalog data/zh_CN.json \
-     --noto-regular private/inputs/NotoSansSC-Regular.ttf \
-     --noto-bold private/inputs/NotoSansSC-Bold.ttf \
-     --output-dir artifacts/full-zh-v1
-   ./scripts/deploy_chinese_overlay.sh --host <NEST_LAN_IP> --identity private/nest_maint_rsa --bundle-dir artifacts/full-zh-v1
+     --chinese-font private/inputs/NotoSansSC-VF.ttf \
+     --translations data/zh_CN.json \
+     --output artifacts/full-zh-v1
+   ./scripts/deploy_chinese_overlay.sh --host <NEST_LAN_IP> --identity private/nest_maint_rsa --artifact artifacts/full-zh-v1
    ```
 5. **Lock down SSH once verified**:
    ```bash
@@ -127,3 +126,7 @@ python3 scripts/nest_customize.py \
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
+
+## Licensing
+
+Original code, translations, scripts, and Web UI assets in this repository are licensed under the **MIT License** ([`LICENSE`](LICENSE)). The four BCH4 ECC / JFFS2 inspection modules derived from `unfr0zen` (`scripts/j49_bch.py`, `scripts/j49_jffs2.py`, `scripts/inspect_j49_ecc.py`, `scripts/test_j49_ecc.py`) remain licensed under **GPL-3.0-only** (see [`third_party/unfr0zen/NOTICE.md`](third_party/unfr0zen/NOTICE.md) and [`third_party/unfr0zen/LICENSE`](third_party/unfr0zen/LICENSE)).

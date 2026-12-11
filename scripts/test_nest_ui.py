@@ -70,13 +70,13 @@ class PatchNestUiTests(unittest.TestCase):
 
         # Exhaustive worst-case checks across all 12 months x 31 days x 7 weekdays
         max_tile = max(measure(reg, f"{m}{d}日", 22) for m in months for d in range(1, 32))
-        max_farsight = max(measure(reg, f"{w}，{m}{d}日", 24) for w in days_full for m in months for d in range(1, 32))
+        max_full_weekday = max(measure(reg, f"{w}，{m}{d}日", 24) for w in days_full for m in months for d in range(1, 32))
         max_history = max(measure(bold, f"{w} {m}{d}日", 22) for w in days_abbr for m in months for d in range(1, 32))
         max_update = max(measure(reg, f"更新于 {m}{d}日", 22) for m in months for d in range(1, 32))
         max_full = max(measure(reg, f"{m}{d}日 2028", 22) for m in months for d in range(1, 32))
 
         self.assertLess(max_tile, 120.0)
-        self.assertLess(max_farsight, 240.0)
+        self.assertLess(max_full_weekday, 240.0)
         self.assertLess(max_history, 180.0)
         self.assertLess(max_update, 200.0)
         self.assertLess(max_full, 180.0)
